@@ -1,0 +1,88 @@
+# Pokédex Lite
+
+A Flutter app for browsing Pokémon, checking their stats and building a team of up to six.
+
+**[Open the live app](https://oussema7jh.github.io/pokedex-lite/)** (phone or computer, no install and no account)
+
+<p>
+  <img src="screenshots/home.png" alt="Catalog with Pokémon cards" width="24%">
+  <img src="screenshots/search.png" alt="Search results for char" width="24%">
+  <img src="screenshots/detail.png" alt="Bulbasaur's details and base stats" width="24%">
+  <img src="screenshots/team.png" alt="My team with three Pokémon" width="24%">
+</p>
+
+## Features
+
+- **Catalog:** cards with number, artwork and types. Pokémon load 20 at a time as you scroll.
+- **Search:** type any part of a name.
+- **Type filter:** show one type, such as Fire or Water. It can be combined with a search.
+- **Details:** height, weight and the six base stats (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed).
+- **My team:** bookmark up to six Pokémon. When the team is full, remove one before adding another.
+- **Saved team:** your team is still there after you reload or close the app.
+- **Light and dark themes:** follows your device at first, and you can switch with the button at the top.
+- **Connection problems:** a Retry button appears, and the first page stays available if it was loaded before.
+
+## How to test it
+
+1. Open the [live app](https://oussema7jh.github.io/pokedex-lite/) and scroll past the first 20 Pokémon.
+2. Search for `char`, then clear the search and choose the **Fire** filter.
+3. Open a card to see its stats, then tap **Add to team**.
+4. Open **My team**, reload the page and check that your team is still there.
+5. Add six Pokémon and try a seventh. The app asks you to remove one first.
+
+The first load can take several seconds. An internet connection is needed to fetch new Pokémon and artwork.
+
+## How it works
+
+| Part | Role |
+| --- | --- |
+| Screens and widgets | Material 3 interface: catalog, details and team |
+| `Dex` (provider) | Holds the app state: search, filters, paging, theme and team |
+| `Catalog` (service) | Fetches Pokémon from PokéAPI and remembers the ones already loaded |
+| `Storage` (service) | Saves the team and the first page on the device as JSON |
+
+**Saving a bookmark.** A tap calls `Dex.toggle`. It checks the six-member limit, asks `Storage` to write the new list, and updates the screens only after the write succeeds.
+
+**Keeping search results in order.** The app waits 350 ms after the last keystroke. Each new search also gets a new version number, so a slow answer to an older search is ignored.
+
+**Loading details.** Details are requested five at a time, with a 12-second limit per request.
+
+## Built with
+
+| Tool | Used for |
+| --- | --- |
+| [Flutter](https://flutter.dev/) 3.47.9 and Dart | App and interface |
+| [provider](https://pub.dev/packages/provider) | State management |
+| [http](https://pub.dev/packages/http) | Requests to PokéAPI |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) | Local storage |
+| [cached_network_image](https://pub.dev/packages/cached_network_image) | Loading artwork |
+| [PokéAPI](https://pokeapi.co/) | Pokémon data and artwork |
+
+## Tests
+
+Five automated tests pass. They cover paging, the team limit and storage, offline access, search combined with a type filter, and the main screen interactions.
+
+## Current limits
+
+- The web version is tested in Chrome. The Android version has not been tested on a device yet.
+- The team is stored in your browser, so it does not follow you to another device. Clearing the site's data deletes it.
+- The chosen theme resets when the app is reloaded.
+
+A possible next step is a comparison view showing two Pokémon side by side.
+
+## About this repository
+
+This repository holds the **compiled web version** that GitHub Pages serves. It does not include the Dart source code.
+
+To run it on your computer, clone the repository into a folder named `pokedex-lite` and start a web server from the folder above it, because the app expects the `/pokedex-lite/` path:
+
+```sh
+git clone https://github.com/oussema7jh/pokedex-lite.git
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000/pokedex-lite/>.
+
+## Credits
+
+Data and artwork come from [PokéAPI](https://pokeapi.co/). This is an unofficial educational project. Pokémon and its artwork belong to their respective rights holders.
