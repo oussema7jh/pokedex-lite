@@ -4,6 +4,8 @@ A Flutter app for browsing Pokémon, checking their stats and building a team of
 
 **[Open the live app](https://oussema7jh.github.io/pokedex-lite/)** (phone or computer, no install and no account)
 
+**[Download the Android app (APK, 50 MB)](https://github.com/oussema7jh/pokedex-lite/raw/main/pokedex-lite.apk)** (Android 7.0 or newer)
+
 <p>
   <img src="screenshots/home.png" alt="Catalog with Pokémon cards" width="24%">
   <img src="screenshots/search.png" alt="Search results for char" width="24%">
@@ -31,6 +33,14 @@ A Flutter app for browsing Pokémon, checking their stats and building a team of
 5. Add six Pokémon and try a seventh. The app asks you to remove one first.
 
 The first load can take several seconds. An internet connection is needed to fetch new Pokémon and artwork.
+
+## Install on Android
+
+1. On your phone, download [pokedex-lite.apk](https://github.com/oussema7jh/pokedex-lite/raw/main/pokedex-lite.apk).
+2. Open the file. If Android asks, allow your browser to install unknown apps.
+3. Tap **Install**, then open **Pokédex Lite**.
+
+The APK is signed with a development key, so Android may show a warning. It is meant for testing and is not on the Play Store.
 
 ## How it works
 
@@ -64,15 +74,15 @@ Five automated tests pass. They cover paging, the team limit and storage, offlin
 
 ## Current limits
 
-- The web version is tested in Chrome. The Android version has not been tested on a device yet.
-- The team is stored in your browser, so it does not follow you to another device. Clearing the site's data deletes it.
+- The web version is tested in Chrome. The Android APK builds, but it has not been tested on a device yet.
+- The team is stored on your device (in the browser for the web version), so it does not follow you to another one. Clearing the site's or app's data deletes it.
 - The chosen theme resets when the app is reloaded.
 
 A possible next step is a comparison view showing two Pokémon side by side.
 
 ## About this repository
 
-This repository holds the **compiled web version** that GitHub Pages serves. It does not include the Dart source code.
+This repository holds the **compiled web version** that GitHub Pages serves and the **Android APK**. It does not include the Dart source code.
 
 To run it on your computer, clone the repository into a folder named `pokedex-lite` and start a web server from the folder above it, because the app expects the `/pokedex-lite/` path:
 
