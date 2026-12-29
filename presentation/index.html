@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex Lite – Presentation</title>
+<style>
+  :root {
+    --bg: #12141a; --ink: #faf9f6; --mute: #a9adb8; --red: #df3646; --mint: #7fe0b9;
+    --card: rgba(255,255,255,.055); --line: rgba(255,255,255,.12);
+    --grass:#62cfa2; --fire:#ff8c69; --water:#6eb1fd; --poison:#c593ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background:
+    radial-gradient(60vw 60vh at 80% 40%, rgba(223,54,70,.22), transparent 70%),
+    radial-gradient(50vw 50vh at 0% 100%, rgba(127,224,185,.10), transparent 70%); }
+  #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+  /* ---------- chrome ---------- */
+  .brand { position: fixed; left: 5vw; top: 4vh; display: flex; align-items: center; gap: 12px;
+    font-weight: 700; font-size: 18px; letter-spacing: .3px; z-index: 5; }
+  .pb { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #111; position: relative;
+    background: linear-gradient(var(--red) 0 45%, #111 45% 55%, #fff 55%); }
+  .pb::after { content: ''; position: absolute; width: 8px; height: 8px; left: calc(50% - 4px); top: calc(50% - 4px);
+    background: #fff; border: 2px solid #111; border-radius: 50%; }
+  #counter { position: fixed; right: 5vw; top: 4vh; font: 600 15px/1 ui-monospace, Consolas, monospace; color: var(--mute); z-index: 5; }
+  #progress { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.06); z-index: 5; }
+  #bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--mint)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  nav { position: fixed; left: 5vw; bottom: 4vh; display: flex; align-items: center; gap: 14px; z-index: 5; }
+  nav button.arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); font-size: 20px; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, transform .2s; }
+  nav button.arrow:hover { background: rgba(255,255,255,.14); transform: translateY(-2px); }
+  #dots { display: flex; gap: 8px; }
+  #dots button { width: 9px; height: 9px; border-radius: 9px; border: 0; background: rgba(255,255,255,.25); cursor: pointer; transition: all .35s; }
+  #dots button.on { width: 28px; background: var(--mint); }
+  .hint { position: fixed; right: 5vw; bottom: 4vh; font-size: 13px; color: var(--mute); z-index: 5; }
+  kbd { font: 600 12px Consolas, monospace; padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+
+  /* ---------- slides ---------- */
+  .slide { position: fixed; inset: 0; padding: 15vh 5vw 14vh; display: flex; flex-direction: column; justify-content: center;
+    pointer-events: none; perspective: 1400px; z-index: 2; }
+  .slide.active { pointer-events: auto; }
+  .slide .content { width: min(46vw, 760px); }
+  .slide .content > * { opacity: 0; transform: translate3d(0, 40px, 0) rotateX(18deg); transform-origin: left center;
+    transition: opacity .6s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .slide.before .content > * { transform: translate3d(0, -40px, 0) rotateX(-18deg); }
+  .slide.active .content > * { opacity: 1; transform: none; }
+  .slide.active .content > *:nth-child(2) { transition-delay: .08s; }
+  .slide.active .content > *:nth-child(3) { transition-delay: .16s; }
+  .slide.active .content > *:nth-child(4) { transition-delay: .24s; }
+  .slide.active .content > *:nth-child(5) { transition-delay: .32s; }
+  .slide.active .content > *:nth-child(6) { transition-delay: .40s; }
+
+  .kicker { color: var(--mint); font-weight: 700; font-size: clamp(13px, 1.05vw, 17px); letter-spacing: .28em; text-transform: uppercase; margin-bottom: 2.2vh; }
+  h1 { font-size: clamp(44px, 6.4vw, 110px); line-height: .98; letter-spacing: -.03em; font-weight: 800; }
+  h2 { font-size: clamp(34px, 3.9vw, 66px); line-height: 1.04; letter-spacing: -.02em; font-weight: 800; margin-bottom: 3.5vh; }
+  h1 em, h2 em { font-style: normal; color: var(--red); }
+  .lead { font-size: clamp(18px, 1.55vw, 27px); line-height: 1.45; color: #d7d9df; margin-top: 2.6vh; max-width: 40ch; }
+  .meta { margin-top: 5vh; color: var(--mute); font-size: clamp(14px, 1.05vw, 18px); }
+
+  .points { display: grid; gap: 2.2vh; }
+  .point { display: grid; grid-template-columns: 48px 1fr; gap: 18px; align-items: start; padding: 2.2vh 1.6vw;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px; backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s; }
+  .point:hover { transform: translateX(6px); border-color: rgba(127,224,185,.45); }
+  .point .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+    background: linear-gradient(135deg, rgba(223,54,70,.25), rgba(127,224,185,.18)); border: 1px solid var(--line); }
+  .point h3 { font-size: clamp(17px, 1.35vw, 23px); margin-bottom: 6px; color: var(--mint); }
+  .point p { font-size: clamp(15px, 1.12vw, 19px); line-height: 1.45; color: #d7d9df; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; background: rgba(255,255,255,.08); padding: 1px 7px; border-radius: 6px; color: #fff; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .78em; font-weight: 800; letter-spacing: .06em; color: #191922; }
+
+  /* flow (vertical steps) */
+  .steps { display: grid; gap: 0; position: relative; }
+  .step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 1.5vh 0; }
+  .step .n { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    background: var(--card); border: 2px solid var(--mint); color: var(--mint); position: relative; z-index: 1; }
+  .step:not(:last-child) .n::after { content: ''; position: absolute; top: 56px; left: 25px; width: 2px; height: calc(3vh + 30px);
+    background: linear-gradient(var(--mint), transparent); }
+  .step h3 { font-size: clamp(18px, 1.45vw, 25px); margin: 6px 0 4px; }
+  .step p { font-size: clamp(15px, 1.1vw, 19px); color: #c9ccd4; line-height: 1.45; }
+
+  /* race diagram */
+  .race { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 2.4vh 1.6vw; backdrop-filter: blur(10px); }
+  .lane { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; margin: 1.1vh 0; font-size: clamp(13px, .95vw, 16px); color: var(--mute); }
+  .track { position: relative; height: 34px; border-radius: 10px; background: rgba(255,255,255,.04); }
+  .req { position: absolute; top: 4px; height: 26px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px;
+    font: 700 13px Consolas, monospace; color: #191922; white-space: nowrap; transform-origin: left; transform: scaleX(0); }
+  .slide.active .req { animation: grow 1.2s cubic-bezier(.2,.8,.2,1) forwards; }
+  .req.old { background: #c9ccd4; left: 2%; width: 86%; animation-delay: .5s !important; }
+  .req.new { background: var(--mint); left: 26%; width: 34%; animation-delay: 1.1s !important; }
+  .req.drop { background: repeating-linear-gradient(45deg, #ff8c69 0 8px, #ffad91 8px 16px); left: 2%; width: 86%; animation-delay: .5s !important; }
+  @keyframes grow { to { transform: scaleX(1); } }
+  .race .verdict { margin-top: 1.6vh; font-size: clamp(14px, 1.05vw, 18px); color: #d7d9df; line-height: 1.5; }
+  .race .verdict b { color: var(--mint); }
+
+  /* media */
+  .figure { margin-top: 1vh; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #0d0e12; }
+  .figure img { display: block; max-width: 100%; max-height: 66vh; margin: 0 auto; }
+  .figcap { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); padding: 8px 14px; }
+  .bug-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3vw; align-items: center; width: 90vw; }
+  .bug-grid .content { width: auto; }
+
+  .big { font-size: clamp(72px, 9.5vw, 170px); font-weight: 800; line-height: .9; letter-spacing: -.05em;
+    background: linear-gradient(135deg, var(--mint), #b8f3dc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* widget tree */
+  .slide.wt { justify-content: center; padding-top: 10vh; padding-bottom: 12vh; }
+  .slide.wt .content { width: 90vw; }
+  .slide.wt h2 { margin-bottom: 2.4vh; }
+  .wt-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4vw; align-items: center; }
+  .shot { position: relative; height: 58vh; aspect-ratio: 780 / 1688; }
+  .shot img { width: 100%; height: 100%; display: block; border-radius: 18px; box-shadow: 0 0 0 5px #0b0c10, 0 0 0 6px var(--line), 0 24px 60px rgba(0,0,0,.55); }
+  .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff;
+    font: 700 13px/1 'Segoe UI', system-ui, sans-serif; flex: none; }
+  .shot .num { position: absolute; left: calc(100% - 9px); transform: translateY(-50%); box-shadow: 0 0 0 3px var(--bg); }
+  .tree { font-size: clamp(13px, .98vw, 18px); }
+  .tree ul { list-style: none; }
+  .w { display: inline-flex; align-items: center; gap: 7px; padding: .42em .7em; border-radius: 10px; white-space: nowrap;
+    font-family: Consolas, ui-monospace, monospace; background: #22252e; border: 1px solid var(--line); color: var(--ink); }
+  .w.own { background: #1d3b33; border-color: var(--mint); color: #c9f7e5; }
+  /* Scaffold sits in the middle column so the branch line starts right under it */
+  .chain { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; }
+  .chain .from { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #scene { transition: opacity .5s; }
+  body:has(.slide.wt.active) #scene { opacity: 0; }
+  .chain i { color: var(--mute); font-style: normal; }
+  /* branches: each li draws its half of the horizontal line and a stub down to its node */
+  .kids { display: flex; justify-content: center; position: relative; padding-top: 2vh; }
+  .kids::before { content: ''; position: absolute; top: 0; left: 50%; height: 2vh; border-left: 2px solid #5b6070; }
+  .kids > li { flex: var(--f, 1) 1 0; min-width: 0; position: relative; padding: 2vh 5px 0; text-align: center; }
+  .kids > li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid #5b6070; }
+  .kids > li:first-child::before { left: 50%; }
+  .kids > li:last-child::before { right: 50%; }
+  .kids > li::after { content: ''; position: absolute; top: 0; left: 50%; height: 2vh; border-left: 2px solid #5b6070; }
+  .slot { display: block; color: var(--mute); font-size: .85em; margin-top: .3em; }
+  .leaves { display: inline-grid; gap: .55em; justify-items: start; text-align: left; margin-top: 1.1vh; padding-left: 12px; border-left: 2px solid #5b6070; }
+  .leaves .w { font-size: .94em; padding: .25em .55em; border-radius: 8px; }
+  .leaves .in { margin-left: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 2.4vh; color: var(--mute); font-size: clamp(13px, .95vw, 17px); }
+  .legend b { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; background: #22252e; border: 1px solid #5b6070; }
+  .legend b.own { background: #1d3b33; border-color: var(--mint); }
+
+  .score { display: flex; align-items: center; gap: 2vw; margin-bottom: 3vh; }
+  .score h2 { margin: 0; }
+  .race + .point { margin-top: 2.2vh; }
+  .end { align-items: center; text-align: center; justify-content: flex-end; padding-bottom: 18vh; }
+  .end .content { width: auto; }
+  .end .lead { margin-left: auto; margin-right: auto; }
+
+  /* short windows: laptop browser that is not fullscreen */
+  @media (max-height: 740px) and (min-width: 901px) {
+    .slide { padding-top: 11vh; padding-bottom: 13vh; }
+    h2 { font-size: clamp(28px, 3.1vw, 44px); margin-bottom: 2.4vh; }
+    .kicker { margin-bottom: 1.2vh; }
+    .big { font-size: clamp(60px, 7.5vw, 100px); }
+    .points { gap: 1.6vh; }
+    .point { padding: 1.6vh 1.6vw; }
+    .step { padding: 1vh 0; }
+  }
+  @media (max-width: 900px) {
+    .slide .content { width: 90vw; }
+    .bug-grid { grid-template-columns: 1fr; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide .content > * { transition: opacity .3s !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="brand"><span class="pb"></span>Pokédex Lite</div>
+<div id="counter">01 / 10</div>
+
+<!-- 1 · Title -->
+<section class="slide" data-layout="title" data-title="Title">
+  <div class="content">
+    <div class="kicker">Mobile Development (Flutter) · Subject 1</div>
+    <h1>Pokédex <em>Lite</em></h1>
+    <p class="lead">A Flutter app for choosing a team of up to six Pokémon.</p>
+    <p class="meta">Search · Details · Team builder · Offline-friendly</p>
+  </div>
+</section>
+
+<!-- 2 · Finding a Pokémon -->
+<section class="slide" data-layout="finding" data-title="Finding a Pokémon">
+  <div class="content">
+    <div class="kicker">01 · Explore</div>
+    <h2>Finding a <em>Pokémon</em></h2>
+    <div class="points">
+      <div class="point"><div class="ic">🔍</div><div><h3>Search the catalog</h3>
+        <p>Scrolling through every entry takes time. Users can type part of a name or filter by type.</p></div></div>
+      <div class="point"><div class="ic">📊</div><div><h3>Check the details</h3>
+        <p>Bulbasaur is both <span class="tag" style="background:var(--grass)">GRASS</span> and <span class="tag" style="background:var(--poison)">POISON</span>. Its Special Attack and Special Defense each score 65.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Saving a team -->
+<section class="slide" data-layout="team" data-title="Saving a team">
+  <div class="content">
+    <div class="kicker">02 · Team builder</div>
+    <h2>Saving a <em>team</em></h2>
+    <div class="points">
+      <div class="point"><div class="ic">🔖</div><div><h3>Choose up to six</h3>
+        <p>Tap the bookmark on a card or use <b>Add to team</b>. When all six places are full, remove a member before adding another.</p></div></div>
+      <div class="point"><div class="ic">💾</div><div><h3>Return to the same team</h3>
+        <p>After a browser reload, My team still showed Bulbasaur, Charmander and Charmeleon.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Widget tree: Home -->
+<section class="slide wt" data-layout="bug" data-title="Widget tree: Home">
+  <div class="content">
+    <div class="kicker">03 · Interface</div>
+    <h2>Widget tree of the <em>Home</em> screen</h2>
+    <div class="wt-body">
+      <div class="shot"><img src="assets/home.png" alt="Home screen with its five areas numbered">
+        <span class="num" style="top:4%">1</span><span class="num" style="top:10.8%">2</span><span class="num" style="top:17.3%">3</span><span class="num" style="top:35%">4</span><span class="num" style="top:95.4%">5</span></div>
+      <div class="tree">
+        <div class="chain"><div class="from"><span class="w">ChangeNotifierProvider</span><i>→</i><span class="w own">FieldGuide</span><i>→</i><span class="w">MaterialApp</span><i>→</i><span class="w own">Home</span><i>→</i></div><span class="w">Scaffold</span></div>
+        <ul class="kids">
+            <li style="--f:4.6"><span class="w">Column</span><span class="slot">body</span>
+              <ul class="kids">
+                <li><span class="w"><span class="num">1</span>Row</span><br><ul class="leaves"><li><span class="w">Icon</span></li><li><span class="w">Text title</span></li><li><span class="w">Text 0 / 6</span></li><li><span class="w">IconButton</span></li></ul></li>
+                <li><span class="w"><span class="num">2</span>TextField</span></li>
+                <li><span class="w"><span class="num">3</span>ListView</span><br><ul class="leaves"><li><span class="w">ChoiceChip</span></li></ul></li>
+                <li style="--f:1.15"><span class="w"><span class="num">4</span>GridView</span><br><ul class="leaves"><li><span class="w">InkWell card</span></li><li class=in><span class="w own">TeamButton</span></li><li class=in><span class="w own">Artwork</span></li><li class=in><span class="w">Text name</span></li><li class=in><span class="w own">Types</span></li></ul></li>
+              </ul></li>
+            <li style="--f:2"><span class="w"><span class="num">5</span>NavigationBar</span><span class="slot">bottomNavigationBar</span><ul class="leaves"><li><span class="w">NavigationDestination ×2</span></li></ul></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Simplified: some layout and wrapper widgets are left out.</span></div>
+  </div>
+</section>
+
+<!-- 5 · Widget tree: Detail -->
+<section class="slide wt" data-layout="bug" data-title="Widget tree: Detail">
+  <div class="content">
+    <div class="kicker">03 · Interface</div>
+    <h2>Widget tree of the <em>Detail</em> screen</h2>
+    <div class="wt-body">
+      <div class="shot"><img src="assets/detail.png" alt="Detail screen with its five areas numbered">
+        <span class="num" style="top:3.3%">1</span><span class="num" style="top:8.9%">2</span><span class="num" style="top:13.6%">3</span><span class="num" style="top:28%">4</span><span class="num" style="top:62%">5</span></div>
+      <div class="tree">
+        <div class="chain"><div class="from"><span class="w">InkWell card</span><i>→ tap: Navigator.push →</i><span class="w own">Detail</span><i>→</i></div><span class="w">Scaffold</span></div>
+        <ul class="kids">
+            <li style="--f:1"><span class="w"><span class="num">1</span>AppBar</span><br><ul class="leaves"><li><span class="w">Text #001</span></li></ul></li>
+            <li style="--f:5.6"><span class="w">ListView</span><span class="slot">body</span>
+              <ul class="kids">
+                <li style="--f:.9"><span class="w"><span class="num">2</span>Text name</span></li>
+                <li style="--f:.9"><span class="w own"><span class="num">3</span>Types</span><br><ul class="leaves"><li><span class="w">Row</span></li><li class=in><span class="w">Container</span></li></ul></li>
+                <li style="--f:1.45"><span class="w own"><span class="num">4</span>Artwork</span><br><ul class="leaves"><li><span class="w">Stack</span></li><li class=in><span class="w">Hero</span></li><li class=in><span class="w">CachedNetworkImage</span></li></ul></li>
+                <li style="--f:1.75"><span class="w"><span class="num">5</span>Container</span><br><ul class="leaves"><li><span class="w">Row height, weight</span></li><li><span class="w">Text Base stats</span></li><li><span class="w">Row × 6 stats</span></li><li class=in><span class="w">LinearProgressIndicator</span></li><li><span class="w own">TeamButton</span></li></ul></li>
+              </ul></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Simplified: some layout and wrapper widgets are left out.</span></div>
+  </div>
+</section>
+
+<!-- 6 · How Flutter handles a bookmark -->
+<section class="slide" data-layout="flow" data-title="How a bookmark works">
+  <div class="content">
+    <div class="kicker">04 · Under the hood</div>
+    <h2>How Flutter handles a <em>bookmark</em></h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>The screen sends a request</h3>
+        <p>A tap on a bookmark calls <code>Dex.toggle</code> with the chosen Pokémon.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>The provider checks the team</h3>
+        <p>Dex checks the Pokémon ID and the six-member limit, prepares a new list and asks Storage to save it.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Local storage saves the change</h3>
+        <p>Storage writes the list as JSON with <code>shared_preferences</code>. After the write succeeds, Dex tells the screens to update.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Out-of-order search results -->
+<section class="slide" data-layout="race" data-title="Out-of-order results">
+  <div class="content">
+    <div class="kicker">05 · Edge cases</div>
+    <h2>When search results arrive <em>out of order</em></h2>
+    <div class="race">
+      <div class="lane"><span>Without fix</span><div class="track"><div class="req old">"bulb" (slow) → overwrites ✗</div></div></div>
+      <div class="lane"><span></span><div class="track"><div class="req new">"ivy" v2 ✓</div></div></div>
+      <div class="lane"><span>With fix</span><div class="track"><div class="req drop">"bulb" v1 → ignored</div></div></div>
+      <p class="verdict"><b>The fix:</b> the app waits <b>350 ms</b> after the last keystroke. Each new search bumps a version number, so Dex ignores older responses.</p>
+    </div>
+    <div class="point"><div class="ic">📶</div><div><h3>When the connection fails</h3>
+      <p>The app offers a Retry button. If the first page is available locally, users can still browse those entries.</p></div></div>
+  </div>
+</section>
+
+<!-- 8 · Bug fix -->
+<section class="slide" data-layout="bug" data-title="Black artwork fix">
+  <div class="bug-grid">
+    <div class="content">
+      <div class="kicker">06 · Bug fixed</div>
+      <h2>Black <em>artwork</em> on the web</h2>
+      <div class="points">
+        <div class="point"><div class="ic">🐞</div><div><h3>The symptom</h3>
+          <p>A Pokémon shown a second time (search, detail, My team) appeared as a black square.</p></div></div>
+        <div class="point"><div class="ic">🛠️</div><div><h3>The fix</h3>
+          <p><code>CachedNetworkImage</code> now uses <code>ImageRenderMethodForWeb.HttpGet</code>: the bytes are decoded directly instead of reusing an HTML image texture.</p></div></div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="figure">
+        <img src="assets/bugfix-before-after.png" alt="Before: black squares instead of artwork. After: artwork shows on search, detail and team screens.">
+        <div class="figcap"><span>Top: before</span><span>Bottom: after</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Results -->
+<section class="slide" data-layout="results" data-title="Results & next steps">
+  <div class="content">
+    <div class="kicker">07 · Results</div>
+    <div class="score"><div class="big">5/5</div><h2>automated tests <em>passed</em></h2></div>
+    <div class="points">
+      <div class="point"><div class="ic">✅</div><div><h3>What the tests cover</h3>
+        <p>Pagination, team limits and storage, offline access, combined filters and the main screen interactions.</p></div></div>
+      <div class="point"><div class="ic">🤖</div><div><h3>Android testing comes next</h3>
+        <p>The Chrome demo works and the APK is built. We still need to check it on an Android phone or emulator.</p></div></div>
+      <div class="point"><div class="ic">⚖️</div><div><h3>A comparison view</h3>
+        <p>A future version could show two Pokémon side by side so users can compare stats before choosing the last team member.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · End -->
+<section class="slide end" data-layout="end" data-title="Thank you">
+  <div class="content">
+    <h1>Thank <em>you</em></h1>
+    <p class="lead">Questions? Let's build your team.</p>
+  </div>
+</section>
+
+<nav>
+  <button class="arrow" id="prev" aria-label="Previous slide">←</button>
+  <div id="dots"></div>
+  <button class="arrow" id="next" aria-label="Next slide">→</button>
+</nav>
+<div class="hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>F</kbd> fullscreen</div>
+<div id="progress"><div id="bar"></div></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

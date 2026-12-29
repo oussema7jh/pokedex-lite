@@ -6,6 +6,8 @@ A Flutter app for browsing Pokémon, checking their stats and building a team of
 
 **[Download the Android app (APK, 50 MB)](https://github.com/oussema7jh/pokedex-lite/raw/main/pokedex-lite.apk)** (Android 7.0 or newer)
 
+**[View the 3D presentation](https://oussema7jh.github.io/pokedex-lite/presentation/)** (use the arrow keys, best on a computer)
+
 <p>
   <img src="screenshots/home.png" alt="Catalog with Pokémon cards" width="24%">
   <img src="screenshots/search.png" alt="Search results for char" width="24%">
@@ -82,7 +84,7 @@ A possible next step is a comparison view showing two Pokémon side by side.
 
 ## About this repository
 
-This repository holds the **compiled web version** that GitHub Pages serves and the **Android APK**. It does not include the Dart source code.
+This repository holds the **compiled web version** that GitHub Pages serves, the **Android APK** and the **presentation**. It does not include the Dart source code.
 
 To run it on your computer, clone the repository into a folder named `pokedex-lite` and start a web server from the folder above it, because the app expects the `/pokedex-lite/` path:
 
