@@ -2,6 +2,8 @@
 
 A Flutter app for browsing Pokémon, checking their stats and building a team of up to six.
 
+By **Oussema Braham** and **Lyna Ben Abedrahmen**, GLSI 3.
+
 **[Open the live app](https://oussema7jh.github.io/pokedex-lite/)** (phone or computer, no install and no account)
 
 **[Download the Android app (APK, 50 MB)](https://github.com/oussema7jh/pokedex-lite/raw/main/pokedex-lite.apk)** (Android 7.0 or newer)
