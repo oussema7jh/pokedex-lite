@@ -84,18 +84,30 @@ Five automated tests pass. They cover paging, the team limit and storage, offlin
 
 A possible next step is a comparison view showing two Pokémon side by side.
 
-## About this repository
+## Source code
 
-This repository holds the **compiled web version** that GitHub Pages serves, the **Android APK** and the **presentation**. It does not include the Dart source code.
+The Flutter project is in [`app/`](app/). Start with the [code guide](app/docs/CODE_GUIDE.md), which explains the layers, the Home screen and the state management.
 
-To run it on your computer, clone the repository into a folder named `pokedex-lite` and start a web server from the folder above it, because the app expects the `/pokedex-lite/` path:
+| Path | Contents |
+| --- | --- |
+| [`app/lib/screens`](app/lib/screens) | Home and Detail screens |
+| [`app/lib/widgets`](app/lib/widgets) | Reusable widgets |
+| [`app/lib/providers`](app/lib/providers) | `Dex`, the app state |
+| [`app/lib/services`](app/lib/services) | PokéAPI requests and local storage |
+| [`app/lib/models`](app/lib/models) | The `Pokemon` class |
+| [`app/test`](app/test) | Automated tests |
+| `presentation/` | 3D presentation |
+| `pokedex-lite.apk` | Android app |
+| Other files in the root | Compiled web version served by GitHub Pages |
+
+To run it with Flutter 3.47.9 or a compatible version:
 
 ```sh
 git clone https://github.com/oussema7jh/pokedex-lite.git
-python -m http.server 8000
+cd pokedex-lite/app
+flutter pub get
+flutter run -d chrome
 ```
-
-Then open <http://localhost:8000/pokedex-lite/>.
 
 ## Credits
 
