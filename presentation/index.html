@@ -118,29 +118,22 @@
   .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff;
     font: 700 13px/1 'Segoe UI', system-ui, sans-serif; flex: none; }
   .shot .num { position: absolute; left: calc(100% - 9px); transform: translateY(-50%); box-shadow: 0 0 0 3px var(--bg); }
-  .tree { font-size: clamp(13px, .98vw, 18px); }
+  .shot.card { height: auto; width: 17vw; aspect-ratio: 346 / 464; }
+  .crop { width: 100%; height: 100%; border-radius: 9%; background: url(assets/home.png) 7.373% 28.92% / 225.43% auto; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  /* indented like the code: every nested list is one level deeper */
+  .tree { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1.6vw; align-items: start;
+    font: clamp(12.5px, min(.98vw, 1.75vh), 19px)/1 Consolas, ui-monospace, monospace; }
   .tree ul { list-style: none; }
-  .w { display: inline-flex; align-items: center; gap: 7px; padding: .42em .7em; border-radius: 10px; white-space: nowrap;
-    font-family: Consolas, ui-monospace, monospace; background: #22252e; border: 1px solid var(--line); color: var(--ink); }
-  .w.own { background: #1d3b33; border-color: var(--mint); color: #c9f7e5; }
-  /* Scaffold sits in the middle column so the branch line starts right under it */
-  .chain { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; }
-  .chain .from { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .tree ul ul { margin-left: .5em; padding-left: .75em; border-left: 1px solid #4a4f5d; }
+  .colh { font: 600 1.05em/1 'Segoe UI', system-ui, sans-serif; color: var(--mute); padding-bottom: .7em; margin-bottom: .5em; border-bottom: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: .5em; height: 2.05em; white-space: nowrap; }
+  .row b { font-weight: 600; color: var(--ink); }
+  .row b.own { color: #c9f7e5; background: #1d3b33; border: 1px solid var(--mint); border-radius: 6px; padding: .18em .45em; }
+  .row i, .row em { font-style: normal; color: #b9becb; }
+  .row s { text-decoration: none; color: #8d93a3; font-size: .9em; }
+  .row .num { width: 1.6em; height: 1.6em; font-size: .92em; }
   #scene { transition: opacity .5s; }
   body:has(.slide.wt.active) #scene { opacity: 0; }
-  .chain i { color: var(--mute); font-style: normal; }
-  /* branches: each li draws its half of the horizontal line and a stub down to its node */
-  .kids { display: flex; justify-content: center; position: relative; padding-top: 2vh; }
-  .kids::before { content: ''; position: absolute; top: 0; left: 50%; height: 2vh; border-left: 2px solid #5b6070; }
-  .kids > li { flex: var(--f, 1) 1 0; min-width: 0; position: relative; padding: 2vh 5px 0; text-align: center; }
-  .kids > li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid #5b6070; }
-  .kids > li:first-child::before { left: 50%; }
-  .kids > li:last-child::before { right: 50%; }
-  .kids > li::after { content: ''; position: absolute; top: 0; left: 50%; height: 2vh; border-left: 2px solid #5b6070; }
-  .slot { display: block; color: var(--mute); font-size: .85em; margin-top: .3em; }
-  .leaves { display: inline-grid; gap: .55em; justify-items: start; text-align: left; margin-top: 1.1vh; padding-left: 12px; border-left: 2px solid #5b6070; }
-  .leaves .w { font-size: .94em; padding: .25em .55em; border-radius: 8px; }
-  .leaves .in { margin-left: 14px; }
   .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 2.4vh; color: var(--mute); font-size: clamp(13px, .95vw, 17px); }
   .legend b { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; background: #22252e; border: 1px solid #5b6070; }
   .legend b.own { background: #1d3b33; border-color: var(--mint); }
@@ -161,6 +154,7 @@
     .points { gap: 1.6vh; }
     .point { padding: 1.6vh 1.6vw; }
     .step { padding: 1vh 0; }
+    .slide.wt .kicker { display: none; }
   }
   @media (max-width: 900px) {
     .slide .content { width: 90vw; }
@@ -175,7 +169,7 @@
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="brand"><span class="pb"></span>Pokédex Lite</div>
-<div id="counter">01 / 10</div>
+<div id="counter">01 / 11</div>
 
 <!-- 1 · Title -->
 <section class="slide" data-layout="title" data-title="Title">
@@ -219,55 +213,42 @@
 <section class="slide wt" data-layout="bug" data-title="Widget tree: Home">
   <div class="content">
     <div class="kicker">03 · Interface</div>
-    <h2>Widget tree of the <em>Home</em> screen</h2>
+    <h2>Widget tree: <em>Home</em> page</h2>
     <div class="wt-body">
-      <div class="shot"><img src="assets/home.png" alt="Home screen with its five areas numbered">
-        <span class="num" style="top:4%">1</span><span class="num" style="top:10.8%">2</span><span class="num" style="top:17.3%">3</span><span class="num" style="top:35%">4</span><span class="num" style="top:95.4%">5</span></div>
-      <div class="tree">
-        <div class="chain"><div class="from"><span class="w">ChangeNotifierProvider</span><i>→</i><span class="w own">FieldGuide</span><i>→</i><span class="w">MaterialApp</span><i>→</i><span class="w own">Home</span><i>→</i></div><span class="w">Scaffold</span></div>
-        <ul class="kids">
-            <li style="--f:4.6"><span class="w">Column</span><span class="slot">body</span>
-              <ul class="kids">
-                <li><span class="w"><span class="num">1</span>Row</span><br><ul class="leaves"><li><span class="w">Icon</span></li><li><span class="w">Text title</span></li><li><span class="w">Text 0 / 6</span></li><li><span class="w">IconButton</span></li></ul></li>
-                <li><span class="w"><span class="num">2</span>TextField</span></li>
-                <li><span class="w"><span class="num">3</span>ListView</span><br><ul class="leaves"><li><span class="w">ChoiceChip</span></li></ul></li>
-                <li style="--f:1.15"><span class="w"><span class="num">4</span>GridView</span><br><ul class="leaves"><li><span class="w">InkWell card</span></li><li class=in><span class="w own">TeamButton</span></li><li class=in><span class="w own">Artwork</span></li><li class=in><span class="w">Text name</span></li><li class=in><span class="w own">Types</span></li></ul></li>
-              </ul></li>
-            <li style="--f:2"><span class="w"><span class="num">5</span>NavigationBar</span><span class="slot">bottomNavigationBar</span><ul class="leaves"><li><span class="w">NavigationDestination ×2</span></li></ul></li>
-        </ul>
-      </div>
+      <div class="shot"><img src="assets/home.png" alt="Home screen with its five areas numbered"><span class="num" style="top:4%">1</span><span class="num" style="top:10.8%">2</span><span class="num" style="top:17.3%">3</span><span class="num" style="top:35%">4</span><span class="num" style="top:95.4%">5</span></div>
+      <div class="tree"><div class="col"><p class="colh">From the app to the page</p><ul><li><span class="row"><b class="fl">ChangeNotifierProvider</b><s>main:10</s></span><ul><li><span class="row"><b class="own">FieldGuide</b><s>main:12</s></span><ul><li><span class="row"><b class="fl">MaterialApp</b><s>main:49</s></span><ul><li><span class="row"><i>home:</i> <b class="own">Home</b><s>main:55</s></span><ul><li><span class="row"><b class="fl">Scaffold</b><s>167</s></span><ul><li><span class="row"><i>body:</i> <b class="fl">SafeArea</b><s>169</s></span><ul><li><span class="row"><b class="fl">Center</b><s>170</s></span><ul><li><span class="row"><b class="fl">ConstrainedBox</b><s>171</s></span><ul><li><span class="row"><b class="fl">Padding</b><s>173</s></span><ul><li><span class="row"><b class="fl">Column</b> <em>→ next columns</em><s>175</s></span></li></ul></li></ul></li></ul></li></ul></li><li><span class="row"><span class="num">5</span><b class="fl">NavigationBar</b> <em>bottom</em><s>281</s></span><ul><li><span class="row"><b class="fl">NavigationDestination</b><s>285</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>286</s></span></li></ul></li><li><span class="row"><b class="fl">NavigationDestination</b><s>289</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>290</s></span></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of Column</p><ul><li><span class="row"><span class="num">1</span><b class="fl">Row</b><s>177</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>179</s></span></li><li><span class="row"><b class="fl">SizedBox</b><s>184</s></span></li><li><span class="row"><b class="fl">Expanded</b><s>185</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;Pokédex&quot;</em><s>186</s></span></li></ul></li><li><span class="row"><b class="fl">Text</b> <em>&quot;0 / 6&quot;</em><s>195</s></span></li><li><span class="row"><b class="fl">IconButton</b> <em>theme</em><s>199</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>202</s></span></li></ul></li></ul></li><li><span class="row"><b class="fl">SizedBox</b><s>210</s></span></li><li><span class="row"><span class="num">2</span><b class="fl">TextField</b><s>212</s></span><ul><li><span class="row"><i>prefixIcon:</i> <b class="fl">Icon</b><s>221</s></span></li><li><span class="row"><i>suffixIcon:</i> <b class="fl">IconButton</b><s>224</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>226</s></span></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of Column (continued)</p><ul><li><span class="row"><span class="num">3</span><b class="fl">SizedBox</b><s>231</s></span><ul><li><span class="row"><b class="fl">ListView</b> <em>horizontal</em><s>233</s></span><ul><li><span class="row"><b class="fl">Padding</b> <em>× 19</em><s>237</s></span><ul><li><span class="row"><b class="fl">ChoiceChip</b><s>239</s></span><ul><li><span class="row"><i>avatar:</i> <b class="fl">CircleAvatar</b><s>243</s></span></li><li><span class="row"><i>label:</i> <b class="fl">Text</b><s>244</s></span></li></ul></li></ul></li></ul></li></ul></li><li><span class="row"><b class="fl">Row</b> <em>if refresh failed</em><s>261</s></span><ul><li><span class="row"><b class="fl">Expanded</b><s>263</s></span><ul><li><span class="row"><b class="fl">Text</b><s>264</s></span></li></ul></li><li><span class="row"><b class="fl">TextButton</b><s>266</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;Retry&quot;</em><s>268</s></span></li></ul></li></ul></li><li><span class="row"><span class="num">4</span><b class="fl">Expanded</b><s>272</s></span><ul><li><span class="row"><b class="fl">content()</b> <em>→ next slide</em><s>272</s></span></li></ul></li><li><span class="row"><b class="fl">LinearProgressIndicator</b><s>274</s></span></li></ul></div></div>
     </div>
-    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Simplified: some layout and wrapper widgets are left out.</span></div>
+    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Grey numbers are the lines in <code>home.dart</code>. <code>specimen:46</code> means line 46 of <code>specimen.dart</code>.</span></div>
   </div>
 </section>
 
-<!-- 5 · Widget tree: Detail -->
+<!-- 5 · Widget tree: Card -->
+<section class="slide wt" data-layout="bug" data-title="Widget tree: Card">
+  <div class="content">
+    <div class="kicker">03 · Interface</div>
+    <h2>Widget tree: <em>Pokémon card</em></h2>
+    <div class="wt-body">
+      <div class="shot card"><div class="crop" role="img" aria-label="Bulbasaur card with its four areas numbered"></div><span class="num" style="top:8.6%">1</span><span class="num" style="top:45%">2</span><span class="num" style="top:76.5%">3</span><span class="num" style="top:89.4%">4</span></div>
+      <div class="tree"><div class="col"><p class="colh">content(): which widget is shown</p><ul><li><span class="row"><b class="fl">Expanded</b><s>272</s></span><ul><li><span class="row"><b class="fl">LayoutBuilder</b> <em>when there are Pokémon</em><s>86</s></span><ul><li><span class="row"><b class="fl">GridView.builder</b><s>89</s></span><ul><li><span class="row"><b class="fl">Material</b> <em>card colour</em><s>116</s></span><ul><li><span class="row"><b class="fl">InkWell</b> <em>tap</em><s>120</s></span><ul><li><span class="row"><b class="fl">Column</b> <em>→ next columns</em><s>124</s></span></li></ul></li></ul></li></ul></li></ul></li><li><span class="row"><b class="fl">Center</b> <em>while loading</em><s>75</s></span><ul><li><span class="row"><b class="fl">CircularProgressIndicator</b><s>75</s></span></li></ul></li><li><span class="row"><b class="fl">Center</b> <em>message() if empty or failed</em><s>48</s></span><ul><li><span class="row"><b class="fl">Column</b><s>49</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>52</s></span></li><li><span class="row"><b class="fl">SizedBox</b><s>53</s></span></li><li><span class="row"><b class="fl">Text</b><s>54</s></span></li><li><span class="row"><b class="fl">TextButton</b><s>55</s></span><ul><li><span class="row"><b class="fl">Text</b><s>55</s></span></li></ul></li></ul></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of Column</p><ul><li><span class="row"><span class="num">1</span><b class="fl">Row</b><s>126</s></span><ul><li><span class="row"><b class="fl">SizedBox</b><s>128</s></span></li><li><span class="row"><b class="fl">Text</b> <em>&quot;#001&quot;</em><s>129</s></span></li><li><span class="row"><b class="fl">Spacer</b><s>136</s></span></li><li><span class="row"><b class="own">TeamButton</b><s>137</s></span><ul><li><span class="row"><b class="fl">IconButton</b><s>specimen:135</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>specimen:119</s></span></li></ul></li></ul></li></ul></li><li><span class="row"><span class="num">2</span><b class="fl">Expanded</b><s>140</s></span><ul><li><span class="row"><b class="own">Artwork</b><s>140</s></span><ul><li><span class="row"><b class="fl">Stack</b><s>specimen:46</s></span><ul><li><span class="row"><b class="fl">FittedBox</b><s>specimen:50</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>specimen:51</s></span></li></ul></li><li><span class="row"><b class="fl">Hero</b><s>specimen:53</s></span><ul><li><span class="row"><b class="fl">CachedNetworkImage</b><s>specimen:57</s></span></li></ul></li></ul></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of Column (continued)</p><ul><li><span class="row"><span class="num">3</span><b class="fl">Padding</b><s>141</s></span><ul><li><span class="row"><b class="fl">FittedBox</b><s>143</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;Bulbasaur&quot;</em><s>145</s></span></li></ul></li></ul></li><li><span class="row"><span class="num">4</span><b class="own">Types</b><s>155</s></span><ul><li><span class="row"><b class="fl">FittedBox</b><s>specimen:82</s></span><ul><li><span class="row"><b class="fl">Row</b><s>specimen:84</s></span><ul><li><span class="row"><b class="fl">Container</b> <em>one per type</em><s>specimen:88</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;GRASS&quot;</em><s>specimen:95</s></span></li></ul></li></ul></li></ul></li></ul></li><li><span class="row"><b class="fl">SizedBox</b><s>156</s></span></li></ul></div></div>
+    </div>
+    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Grey numbers are the lines in <code>home.dart</code>. <code>specimen:46</code> means line 46 of <code>specimen.dart</code>.</span></div>
+  </div>
+</section>
+
+<!-- 6 · Widget tree: Detail -->
 <section class="slide wt" data-layout="bug" data-title="Widget tree: Detail">
   <div class="content">
     <div class="kicker">03 · Interface</div>
-    <h2>Widget tree of the <em>Detail</em> screen</h2>
+    <h2>Widget tree: <em>Detail</em> page</h2>
     <div class="wt-body">
-      <div class="shot"><img src="assets/detail.png" alt="Detail screen with its five areas numbered">
-        <span class="num" style="top:3.3%">1</span><span class="num" style="top:8.9%">2</span><span class="num" style="top:13.6%">3</span><span class="num" style="top:28%">4</span><span class="num" style="top:62%">5</span></div>
-      <div class="tree">
-        <div class="chain"><div class="from"><span class="w">InkWell card</span><i>→ tap: Navigator.push →</i><span class="w own">Detail</span><i>→</i></div><span class="w">Scaffold</span></div>
-        <ul class="kids">
-            <li style="--f:1"><span class="w"><span class="num">1</span>AppBar</span><br><ul class="leaves"><li><span class="w">Text #001</span></li></ul></li>
-            <li style="--f:5.6"><span class="w">ListView</span><span class="slot">body</span>
-              <ul class="kids">
-                <li style="--f:.9"><span class="w"><span class="num">2</span>Text name</span></li>
-                <li style="--f:.9"><span class="w own"><span class="num">3</span>Types</span><br><ul class="leaves"><li><span class="w">Row</span></li><li class=in><span class="w">Container</span></li></ul></li>
-                <li style="--f:1.45"><span class="w own"><span class="num">4</span>Artwork</span><br><ul class="leaves"><li><span class="w">Stack</span></li><li class=in><span class="w">Hero</span></li><li class=in><span class="w">CachedNetworkImage</span></li></ul></li>
-                <li style="--f:1.75"><span class="w"><span class="num">5</span>Container</span><br><ul class="leaves"><li><span class="w">Row height, weight</span></li><li><span class="w">Text Base stats</span></li><li><span class="w">Row × 6 stats</span></li><li class=in><span class="w">LinearProgressIndicator</span></li><li><span class="w own">TeamButton</span></li></ul></li>
-              </ul></li>
-        </ul>
-      </div>
+      <div class="shot"><img src="assets/detail.png" alt="Detail screen with its five areas numbered"><span class="num" style="top:3.3%">1</span><span class="num" style="top:8.9%">2</span><span class="num" style="top:13.6%">3</span><span class="num" style="top:28%">4</span><span class="num" style="top:62%">5</span></div>
+      <div class="tree"><div class="col"><p class="colh">From the card to the page</p><ul><li><span class="row"><b class="fl">InkWell</b> <em>onTap: Navigator.push</em><s>home:120</s></span><ul><li><span class="row"><b class="own">Detail</b><s>home:123</s></span><ul><li><span class="row"><b class="fl">Scaffold</b><s>21</s></span><ul><li><span class="row"><span class="num">1</span><b class="fl">AppBar</b><s>23</s></span><ul><li><span class="row"><i>title:</i> <b class="fl">Text</b> <em>&quot;#001&quot;</em><s>25</s></span></li></ul></li><li><span class="row"><i>body:</i> <b class="fl">SafeArea</b><s>28</s></span><ul><li><span class="row"><b class="fl">Center</b><s>29</s></span><ul><li><span class="row"><b class="fl">ConstrainedBox</b><s>30</s></span><ul><li><span class="row"><b class="fl">ListView</b> <em>→ next column</em><s>32</s></span></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of ListView</p><ul><li><span class="row"><span class="num">2</span><b class="fl">Text</b> <em>&quot;Bulbasaur&quot;</em><s>35</s></span></li><li><span class="row"><b class="fl">SizedBox</b><s>42</s></span></li><li><span class="row"><span class="num">3</span><b class="own">Types</b> <em>same as on the card</em><s>43</s></span></li><li><span class="row"><span class="num">4</span><b class="fl">SizedBox</b><s>44</s></span><ul><li><span class="row"><b class="own">Artwork</b> <em>same as on the card</em><s>47</s></span></li></ul></li><li><span class="row"><span class="num">5</span><b class="fl">Container</b><s>49</s></span><ul><li><span class="row"><b class="fl">Column</b> <em>→ also next column</em><s>55</s></span><ul><li><span class="row"><b class="fl">Row</b><s>58</s></span><ul><li><span class="row"><b class="fl">Column</b> <em>× 2</em><s>65</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;Height&quot;</em><s>67</s></span></li><li><span class="row"><b class="fl">Text</b> <em>&quot;0.7 m&quot;</em><s>68</s></span></li></ul></li></ul></li><li><span class="row"><b class="fl">Divider</b><s>78</s></span></li><li><span class="row"><b class="fl">Text</b> <em>&quot;Base stats&quot;</em><s>79</s></span></li></ul></li></ul></li></ul></div><div class="col"><p class="colh">Children of Column (continued)</p><ul><li><span class="row"><b class="fl">Padding</b> <em>× 6, one per stat</em><s>86</s></span><ul><li><span class="row"><b class="fl">Row</b><s>88</s></span><ul><li><span class="row"><b class="fl">SizedBox</b><s>90</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;HP&quot;</em><s>92</s></span></li></ul></li><li><span class="row"><b class="fl">SizedBox</b><s>94</s></span><ul><li><span class="row"><b class="fl">Text</b> <em>&quot;45&quot;</em><s>96</s></span></li></ul></li><li><span class="row"><b class="fl">Expanded</b><s>103</s></span><ul><li><span class="row"><b class="fl">TweenAnimationBuilder</b><s>104</s></span><ul><li><span class="row"><b class="fl">LinearProgressIndicator</b><s>112</s></span></li></ul></li></ul></li></ul></li></ul></li><li><span class="row"><b class="fl">SizedBox</b><s>126</s></span></li><li><span class="row"><b class="fl">SizedBox</b><s>127</s></span><ul><li><span class="row"><b class="own">TeamButton</b><s>127</s></span><ul><li><span class="row"><b class="fl">FilledButton.icon</b><s>specimen:134</s></span><ul><li><span class="row"><b class="fl">Icon</b><s>specimen:119</s></span></li><li><span class="row"><b class="fl">Text</b> <em>&quot;Add to team&quot;</em><s>specimen:134</s></span></li></ul></li></ul></li></ul></li></ul></div></div>
     </div>
-    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Simplified: some layout and wrapper widgets are left out.</span></div>
+    <div class="legend"><span><b class="own"></b>Our widgets</span><span><b></b>Flutter widgets</span><span>Grey numbers are the lines in <code>detail.dart</code>. <code>specimen:46</code> means line 46 of <code>specimen.dart</code>.</span></div>
   </div>
 </section>
 
-<!-- 6 · How Flutter handles a bookmark -->
+<!-- 7 · How Flutter handles a bookmark -->
 <section class="slide" data-layout="flow" data-title="How a bookmark works">
   <div class="content">
     <div class="kicker">04 · Under the hood</div>
@@ -283,7 +264,7 @@
   </div>
 </section>
 
-<!-- 7 · Out-of-order search results -->
+<!-- 8 · Out-of-order search results -->
 <section class="slide" data-layout="race" data-title="Out-of-order results">
   <div class="content">
     <div class="kicker">05 · Edge cases</div>
@@ -299,7 +280,7 @@
   </div>
 </section>
 
-<!-- 8 · Bug fix -->
+<!-- 9 · Bug fix -->
 <section class="slide" data-layout="bug" data-title="Black artwork fix">
   <div class="bug-grid">
     <div class="content">
@@ -321,7 +302,7 @@
   </div>
 </section>
 
-<!-- 9 · Results -->
+<!-- 10 · Results -->
 <section class="slide" data-layout="results" data-title="Results & next steps">
   <div class="content">
     <div class="kicker">07 · Results</div>
@@ -337,7 +318,7 @@
   </div>
 </section>
 
-<!-- 10 · End -->
+<!-- 11 · End -->
 <section class="slide end" data-layout="end" data-title="Thank you">
   <div class="content">
     <h1>Thank <em>you</em></h1>

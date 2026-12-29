@@ -100,8 +100,8 @@ The chosen theme is not saved, and the team stays on one device.
 | Part | Slides | Speaker |
 | --- | --- | --- |
 | Project, search, team | 1 to 3 | Oussema |
-| Interface and widget trees | 4 and 5 | Oussema |
-| State management and search order | 6 and 7 | Lyna |
-| Bug fix, tests, next steps | 8 to 10 | Lyna |
+| Interface and widget trees | 4 to 6 | Oussema |
+| State management and search order | 7 and 8 | Lyna |
+| Bug fix, tests, next steps | 9 to 11 | Lyna |
 
 Both of you should be able to explain the Home screen and the bookmark example, because either one can be asked.
